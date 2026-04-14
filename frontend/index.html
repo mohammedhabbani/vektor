@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>VEKTOR — Portfolio Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#08090c;--bg2:#0f1117;--bg3:#161920;--bg4:#1d2028;--bg5:#242730;
+  --border:#ffffff0d;--border2:#ffffff18;--border3:#ffffff25;
+  --text:#dde1f0;--text2:#7c829a;--text3:#454a5c;--text4:#2e3240;
+  --accent:#5b6af0;--accent2:#818cf8;--accent-dim:#5b6af018;
+  --green:#22c55e;--green-dim:#22c55e14;
+  --red:#f43f5e;--red-dim:#f43f5e14;
+  --amber:#f59e0b;--amber-dim:#f59e0b14;
+  --teal:#2dd4bf;--teal-dim:#2dd4bf12;
+  --purple:#a78bfa;--purple-dim:#a78bfa12;
+  --fh:'Syne',sans-serif;--fb:'DM Sans',sans-serif;--fm:'DM Mono',monospace;
+  --r:8px;--r2:12px;--r3:16px;
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--fb);font-size:14px}
+::-webkit-scrollbar{width:3px;height:3px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border3);border-radius:3px}
+
+/* ── LAYOUT ── */
+.app{display:grid;grid-template-rows:52px 1fr;height:100vh}
+.main{display:grid;grid-template-columns:300px 1fr;overflow:hidden}
+
+/* ── TOPBAR ── */
+.topbar{display:flex;align-items:center;gap:0;border-bottom:1px solid var(--border);padding:0 20px;background:var(--bg)}
+.logo{display:flex;align-items:center;gap:10px;margin-right:32px}
+.logo-box{width:30px;height:30px;background:var(--accent);border-radius:7px;display:flex;align-items:center;justify-content:center;font-family:var(--fh);font-weight:800;font-size:12px;color:#fff;letter-spacing:-0.5px;flex-shrink:0}
+.logo-name{font-family:var(--fh);font-weight:700;font-size:15px;letter-spacing:-0.3px}
+.logo-sub{font-size:10px;color:var(--text3);font-family:var(--fm);margin-left:6px}
+.nav-tabs{display:flex;gap:2px;flex:1}
+.ntab{padding:6px 16px;border-radius:var(--r);border:none;background:transparent;color:var(--text3);font-family:var(--fb);font-size:13px;cursor:pointer;transition:all .15s}
+.ntab:hover{color:var(--text2);background:var(--bg3)}
+.ntab.on{color:var(--text);background:var(--bg4)}
+.topbar-right{display:flex;align-items:center;gap:8px}
+.sys-status{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text3);font-family:var(--fm)}
+.dot{width:5px;height:5px;border-radius:50%;background:var(--green);flex-shrink:0}
+.dot.warn{background:var(--amber)}
+.dot.err{background:var(--red)}
+
+/* ── SIDEBAR ── */
+.sidebar{background:var(--bg2);border-right:1px solid var(--border);overflow-y:auto;display:flex;flex-direction:column}
+.sblock{padding:14px 16px;border-bottom:1px solid var(--border)}
+.slabel{font-size:9px;font-family:var(--fm);color:var(--text3);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px}
+
+/* API Config */
+.key-input{width:100%;padding:7px 10px;background:var(--bg4);border:1px solid var(--border2);border-radius:var(--r);color:var(--text);font-family:var(--fm);font-size:11px;outline:none;transition:border .15s}
+.key-input:focus{border-color:var(--accent)}
+.key-input::placeholder{color:var(--text3)}
+.key-hint{font-size:10px;color:var(--text3);margin-top:5px;line-height:1.5}
+.key-ok{color:var(--green)}
+.key-bad{color:var(--red)}
+
+/* Upload zones */
+.uzone{border:1px dashed var(--border2);border-radius:var(--r2);padding:16px;text-align:center;cursor:pointer;transition:all .2s;background:transparent}
+.uzone:hover{border-color:var(--accent);background:var(--accent-dim)}
+.uzone.filled{border-color:var(--green);border-style:solid;background:var(--green-dim)}
+.uzone-icon{font-size:18px;margin-bottom:5px}
+.uzone-title{font-size:12px;color:var(--text2);font-weight:500}
+.uzone-sub{font-size:10px;color:var(--text3);margin-top:2px}
+.uzone-fname{font-size:11px;color:var(--green);font-family:var(--fm);margin-top:4px;word-break:break-all}
+
+.btn{width:100%;padding:8px 12px;border-radius:var(--r);border:none;font-family:var(--fb);font-size:12px;font-weight:500;cursor:pointer;transition:all .15s;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn-p{background:var(--accent);color:#fff}
+.btn-p:hover{filter:brightness(1.1)}
+.btn-p:disabled{opacity:.3;cursor:not-allowed}
+.btn-g{background:var(--bg4);border:1px solid var(--border2);color:var(--text2)}
+.btn-g:hover{background:var(--bg5);color:var(--text)}
+.btn-g:disabled{opacity:.3;cursor:not-allowed}
+
+/* Progress */
+.prog-wrap{display:none;margin-top:8px}
+.prog-wrap.on{display:block}
+.prog-track{height:2px;background:var(--bg4);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;background:var(--accent);border-radius:2px;transition:width .3s;width:0%}
+.prog-label{font-size:10px;color:var(--text3);font-family:var(--fm);margin-top:4px}
+
+/* Alerts */
+.alert{font-size:11px;padding:7px 10px;border-radius:var(--r);border:1px solid;margin-top:7px;display:none;line-height:1.4}
+.alert.on{display:block}
+.alert.ok{background:var(--green-dim);border-color:#22c55e30;color:var(--green)}
+.alert.bad{background:var(--red-dim);border-color:#f43f5e30;color:var(--red)}
+.alert.info{background:var(--amber-dim);border-color:#f59e0b30;color:var(--amber)}
+
+/* Doc list */
+.doc-item{display:flex;align-items:center;gap:8px;padding:7px 9px;background:var(--bg4);border-radius:var(--r);margin-top:5px}
+.doc-ic{width:26px;height:26px;background:var(--accent-dim);border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+.doc-nm{font-size:11px;font-family:var(--fm);color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.doc-ck{font-size:9px;color:var(--text3)}
+.doc-ok{font-size:9px;color:var(--green);background:var(--green-dim);padding:2px 5px;border-radius:3px;font-family:var(--fm)}
+
+/* Context summary */
+.ctx-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}
+.ctx-k{font-size:11px;color:var(--text2)}
+.ctx-v{font-size:10px;font-family:var(--fm)}
+.ctx-v.ok{color:var(--green)}
+.ctx-v.no{color:var(--text3)}
+
+/* ── CONTENT ── */
+.content{display:flex;flex-direction:column;overflow:hidden;position:relative}
+.panel{display:none;flex:1;overflow:hidden;flex-direction:column}
+.panel.on{display:flex}
+
+/* Loading bar */
+.lbar{height:2px;background:linear-gradient(90deg,var(--accent),var(--teal),var(--purple));background-size:200% 100%;animation:lbar-anim 1.4s linear infinite;display:none;flex-shrink:0}
+.lbar.on{display:block}
+@keyframes lbar-anim{0%{background-position:100% 0}100%{background-position:-100% 0}}
+
+/* ── DASHBOARD ── */
+.dash-scroll{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:16px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.mcard{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:13px 15px}
+.mcard-label{font-size:9px;font-family:var(--fm);color:var(--text3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:5px}
+.mcard-val{font-size:21px;font-family:var(--fh);font-weight:700;letter-spacing:-0.5px}
+.mcard-sub{font-size:10px;color:var(--text2);margin-top:3px}
+.up{color:var(--green)}.dn{color:var(--red)}.nt{color:var(--text)}
+
+.section-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.section-title{font-family:var(--fh);font-size:14px;font-weight:600;letter-spacing:-.2px}
+.section-meta{font-size:10px;color:var(--text3);font-family:var(--fm)}
+
+/* Table */
+.tbl-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);overflow:hidden}
+table.htbl{width:100%;border-collapse:collapse}
+table.htbl th{font-size:9px;font-family:var(--fm);color:var(--text3);text-align:left;padding:8px 12px;border-bottom:1px solid var(--border);text-transform:uppercase;letter-spacing:1px}
+table.htbl th:not(:first-child){text-align:right}
+table.htbl td{padding:10px 12px;border-bottom:1px solid var(--border)60;font-size:12px}
+table.htbl td:not(:first-child){text-align:right;font-family:var(--fm);font-size:11px}
+table.htbl tr:last-child td{border-bottom:none}
+table.htbl tr:hover td{background:var(--bg3)80}
+
+.tk-cell{display:flex;align-items:center;gap:8px}
+.tk-badge{background:var(--accent-dim);color:var(--accent2);font-family:var(--fm);font-size:10px;font-weight:500;padding:2px 7px;border-radius:4px;flex-shrink:0}
+.tk-name{font-size:11px;color:var(--text2)}
+.wbar-wrap{display:flex;align-items:center;gap:6px;justify-content:flex-end}
+.wbar{height:3px;background:var(--accent);border-radius:2px;flex-shrink:0}
+.wval{font-family:var(--fm);font-size:10px;color:var(--text2);min-width:36px;text-align:right}
+
+/* Charts */
+.chart-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ccard{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:15px}
+.ccanvas-wrap{position:relative;height:200px;margin-top:10px}
+
+/* Empty state */
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:40px;color:var(--text3)}
+.empty-ic{font-size:36px;opacity:.4}
+.empty-h{font-family:var(--fh);font-size:15px;color:var(--text2);font-weight:600}
+.empty-p{font-size:12px;max-width:240px;line-height:1.6}
+
+/* ── CHAT ── */
+.chat-wrap{display:flex;flex-direction:column;height:100%}
+.chat-hdr{padding:12px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-shrink:0}
+.chat-hdr-av{width:32px;height:32px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:var(--fh);font-weight:800;font-size:12px;color:#fff;flex-shrink:0}
+.chat-hdr-info{flex:1}
+.chat-hdr-title{font-family:var(--fh);font-size:14px;font-weight:600}
+.chat-hdr-sub{font-size:10px;color:var(--text3)}
+.ctx-pills{display:flex;gap:5px}
+.cpill{font-size:10px;padding:3px 8px;border-radius:20px;font-family:var(--fm);border:1px solid;display:none}
+.cpill.pf{border-color:var(--accent)50;color:var(--accent2);background:var(--accent-dim)}
+.cpill.dc{border-color:var(--teal)50;color:var(--teal);background:var(--teal-dim)}
+
+.msgs{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:14px}
+.msg{display:flex;gap:9px}
+.msg.u{flex-direction:row-reverse}
+.av{width:27px;height:27px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0}
+.av.ai{background:var(--accent);color:#fff}
+.av.u{background:var(--bg4);color:var(--text2);border:1px solid var(--border2)}
+.mbody{max-width:80%}
+.bubble{padding:10px 13px;border-radius:var(--r2);font-size:13px;line-height:1.7}
+.msg.ai .bubble{background:var(--bg3);border:1px solid var(--border);border-top-left-radius:2px}
+.msg.u .bubble{background:var(--accent);color:#fff;border-bottom-right-radius:2px}
+.mtime{font-size:10px;color:var(--text3);margin-top:3px;font-family:var(--fm)}
+.msg.u .mtime{text-align:right}
+.src-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.src-chip{font-size:10px;padding:2px 7px;background:var(--accent-dim);color:var(--accent2);border-radius:4px;font-family:var(--fm);border:1px solid var(--accent)20}
+/* inline formatting */
+.bubble .cite{font-family:var(--fm);font-size:10px;background:var(--accent-dim);color:var(--accent2);padding:1px 5px;border-radius:3px;border:1px solid var(--accent)20;white-space:nowrap}
+.bubble .num{font-family:var(--fm);font-weight:500}
+.bubble .bld{font-weight:500}
+.bubble ul,.bubble ol{margin-left:14px;margin-top:4px}
+.bubble li{margin-bottom:3px}
+
+/* typing */
+.tdot{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--text3);animation:td 1.2s ease-in-out infinite}
+.tdot:nth-child(2){animation-delay:.2s}.tdot:nth-child(3){animation-delay:.4s}
+@keyframes td{0%,80%,100%{opacity:.2}40%{opacity:1}}
+
+/* Input area */
+.cinput-area{padding:14px 18px;border-top:1px solid var(--border);flex-shrink:0}
+.suggests{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:9px}
+.sug{font-size:11px;padding:4px 10px;background:var(--bg3);border:1px solid var(--border);border-radius:20px;color:var(--text2);cursor:pointer;font-family:var(--fb);transition:all .15s;line-height:1.3}
+.sug:hover{border-color:var(--accent)60;color:var(--accent2);background:var(--accent-dim)}
+.irow{display:flex;gap:9px;align-items:flex-end}
+.ctarea{flex:1;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r2);padding:9px 13px;color:var(--text);font-family:var(--fb);font-size:13px;resize:none;outline:none;min-height:40px;max-height:110px;line-height:1.5}
+.ctarea:focus{border-color:var(--accent)}
+.ctarea::placeholder{color:var(--text3)}
+.sbtn{width:40px;height:40px;border-radius:9px;background:var(--accent);border:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s}
+.sbtn:hover{filter:brightness(1.1)}
+.sbtn:disabled{opacity:.35;cursor:not-allowed}
+.sbtn svg{width:15px;height:15px}
+
+/* tokens meter */
+.token-info{font-size:10px;color:var(--text3);font-family:var(--fm);text-align:right;margin-top:5px}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="logo">
+      <div class="logo-box">VK</div>
+      <span class="logo-name">VEKTOR</span>
+      <span class="logo-sub">// AI Portfolio Intelligence</span>
+    </div>
+    <div class="nav-tabs">
+      <button class="ntab on" onclick="switchTab('dash')">📊 Dashboard</button>
+      <button class="ntab" onclick="switchTab('chat')">💬 AI Research</button>
+    </div>
+    <div class="topbar-right">
+      <div class="sys-status">
+        <span class="dot" id="sys-dot"></span>
+        <span id="sys-txt">Connecting…</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="main">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+      <!-- API KEY -->
+      <div class="sblock">
+        <div class="slabel">OpenAI API Key</div>
+        <input type="password" class="key-input" id="oai-key" placeholder="sk-..." oninput="onKeyInput()"/>
+        <div class="key-hint" id="key-hint">Enter your OpenAI key — used for GPT-4o chat and embeddings</div>
+        <div class="alert" id="key-alert"></div>
+      </div>
+
+      <!-- PORTFOLIO -->
+      <div class="sblock">
+        <div class="slabel">Portfolio</div>
+        <div class="uzone" id="pf-zone" onclick="document.getElementById('csv-inp').click()">
+          <div class="uzone-icon">📊</div>
+          <div class="uzone-title">Upload CSV</div>
+          <div class="uzone-sub">ticker, shares, avg_cost</div>
+          <div class="uzone-fname" id="csv-fname" style="display:none"></div>
+        </div>
+        <input type="file" id="csv-inp" accept=".csv" style="display:none" onchange="onCSV(this)"/>
+        <button class="btn btn-p" id="load-pf-btn" onclick="loadPortfolio()" disabled>↑ Load Portfolio</button>
+        <div class="prog-wrap" id="pf-prog">
+          <div class="prog-track"><div class="prog-fill" id="pf-fill"></div></div>
+          <div class="prog-label" id="pf-lbl">Fetching live prices…</div>
+        </div>
+        <button class="btn btn-g" onclick="loadSample()">✦ Use sample portfolio</button>
+        <div class="alert" id="pf-alert"></div>
+      </div>
+
+      <!-- DOCUMENTS -->
+      <div class="sblock">
+        <div class="slabel">Documents</div>
+        <div class="uzone" id="doc-zone" onclick="document.getElementById('pdf-inp').click()">
+          <div class="uzone-icon">📄</div>
+          <div class="uzone-title">Upload TXT / PDF</div>
+          <div class="uzone-sub">earnings, 10-Ks, research memos</div>
+          <div class="uzone-fname" id="doc-fname" style="display:none"></div>
+        </div>
+        <input type="file" id="pdf-inp" accept=".txt,.pdf" multiple style="display:none" onchange="onDocs(this)"/>
+        <button class="btn btn-p" id="idx-btn" onclick="indexDocs()" disabled>↑ Index Documents</button>
+        <div class="prog-wrap" id="doc-prog">
+          <div class="prog-track"><div class="prog-fill" id="doc-fill"></div></div>
+          <div class="prog-label" id="doc-lbl">Chunking &amp; embedding…</div>
+        </div>
+        <div class="alert" id="doc-alert"></div>
+        <div id="doc-list"></div>
+      </div>
+
+      <!-- CONTEXT -->
+      <div class="sblock" style="flex:1">
+        <div class="slabel">Context Status</div>
+        <div class="ctx-row"><span class="ctx-k">Portfolio</span><span class="ctx-v no" id="ctx-pf">✗ None</span></div>
+        <div class="ctx-row"><span class="ctx-k">Documents</span><span class="ctx-v no" id="ctx-docs">✗ 0 docs</span></div>
+        <div class="ctx-row"><span class="ctx-k">Chunks indexed</span><span class="ctx-v no" id="ctx-cks">0</span></div>
+        <div class="ctx-row"><span class="ctx-k">Model</span><span class="ctx-v ok" style="color:var(--text3)">GPT-4o</span></div>
+        <div class="ctx-row"><span class="ctx-k">RAG</span><span class="ctx-v no" id="ctx-rag">Offline</span></div>
+      </div>
+
+    </aside>
+
+    <!-- CONTENT -->
+    <div class="content">
+      <div class="lbar" id="lbar"></div>
+
+      <!-- DASHBOARD -->
+      <div class="panel on" id="panel-dash">
+        <div class="dash-scroll">
+          <div class="empty" id="dash-empty">
+            <div class="empty-ic">📊</div>
+            <div class="empty-h">No portfolio loaded</div>
+            <div class="empty-p">Upload a CSV or click "Use sample portfolio" to see your analytics</div>
+          </div>
+          <div id="dash-data" style="display:none">
+            <div class="metrics" id="metrics"></div>
+            <div style="margin-top:4px">
+              <div class="section-hdr">
+                <div class="section-title">Holdings</div>
+                <div class="section-meta" id="updated-at"></div>
+              </div>
+              <div class="tbl-wrap">
+                <table class="htbl">
+                  <thead><tr>
+                    <th>Asset</th><th>Shares</th><th>Price</th><th>Value</th>
+                    <th>Weight</th><th>P&amp;L ($)</th><th>P&amp;L %</th><th>Sector</th>
+                  </tr></thead>
+                  <tbody id="htbody"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="chart-row">
+              <div class="ccard">
+                <div class="section-title">Sector Allocation</div>
+                <div class="ccanvas-wrap"><canvas id="chart-sector" role="img" aria-label="Sector allocation doughnut chart"></canvas></div>
+              </div>
+              <div class="ccard">
+                <div class="section-title">Top Holdings</div>
+                <div class="ccanvas-wrap"><canvas id="chart-weight" role="img" aria-label="Top holdings bar chart by weight"></canvas></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHAT -->
+      <div class="panel" id="panel-chat">
+        <div class="chat-wrap">
+          <div class="chat-hdr">
+            <div class="chat-hdr-av">VK</div>
+            <div class="chat-hdr-info">
+              <div class="chat-hdr-title">VEKTOR Research Assistant</div>
+              <div class="chat-hdr-sub">RAG-powered · portfolio-aware · citation-grounded · GPT-4o</div>
+            </div>
+            <div class="ctx-pills">
+              <span class="cpill pf" id="pill-pf">📊 Portfolio</span>
+              <span class="cpill dc" id="pill-dc">📄 <span id="pill-dc-n">0</span> docs</span>
+            </div>
+          </div>
+
+          <div class="msgs" id="msgs">
+            <div class="empty" id="chat-empty">
+              <div class="empty-ic">💬</div>
+              <div class="empty-h">Ask VEKTOR anything</div>
+              <div class="empty-p">Load a portfolio and optionally upload documents, then ask questions about your investments</div>
+            </div>
+          </div>
+
+          <div class="cinput-area">
+            <div class="suggests">
+              <span class="sug" onclick="sug(this)">What are my top 3 holdings?</span>
+              <span class="sug" onclick="sug(this)">Analyse my sector concentration risk</span>
+              <span class="sug" onclick="sug(this)">Which positions are at a loss?</span>
+              <span class="sug" onclick="sug(this)">Summarise overall portfolio performance</span>
+              <span class="sug" onclick="sug(this)">What is my largest single-stock exposure?</span>
+            </div>
+            <div class="irow">
+              <textarea class="ctarea" id="cinput" placeholder="Ask about your portfolio or documents…" rows="1"
+                onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();send()}"
+                oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"></textarea>
+              <button class="sbtn" id="sbtn" onclick="send()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                </svg>
+              </button>
+            </div>
+            <div class="token-info" id="token-info"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+const API = '';  // same origin — backend serves this file
+const S = {
+  key: '',
+  pfId: null,
+  pfData: null,
+  docs: [],
+  history: [],
+  busy: false,
+  chartSector: null,
+  chartWeight: null,
+  _csvFile: null,
+  _docFiles: [],
+  totalChunks: 0,
+};
+
+// ── Startup ──────────────────────────────────────────────────────────
+(async () => {
+  try {
+    const r = await fetch(API + '/health');
+    const d = await r.json();
+    setSys(true, 'API online · v' + d.version);
+  } catch {
+    setSys(false, 'API offline — check backend');
+  }
+})();
+
+function setSys(ok, msg) {
+  document.getElementById('sys-dot').className = 'dot' + (ok ? '' : ' err');
+  document.getElementById('sys-txt').textContent = msg;
+}
+
+// ── Tabs ─────────────────────────────────────────────────────────────
+function switchTab(t) {
+  document.querySelectorAll('.ntab').forEach((b, i) => b.classList.toggle('on', (i===0&&t==='dash')||(i===1&&t==='chat')));
+  document.getElementById('panel-dash').classList.toggle('on', t==='dash');
+  document.getElementById('panel-chat').classList.toggle('on', t==='chat');
+}
+
+// ── API Key ───────────────────────────────────────────────────────────
+function onKeyInput() {
+  S.key = document.getElementById('oai-key').value.trim();
+  const h = document.getElementById('key-hint');
+  if (S.key.startsWith('sk-')) {
+    h.className = 'key-hint key-ok';
+    h.textContent = '✓ Key format looks valid';
+    updateCtxRag();
+  } else {
+    h.className = 'key-hint';
+    h.textContent = 'Enter your OpenAI key — used for GPT-4o chat and embeddings';
+  }
+}
+function updateCtxRag() {
+  const el = document.getElementById('ctx-rag');
+  if (S.key && S.pfId) { el.className = 'ctx-v ok'; el.textContent = 'Active'; }
+  else { el.className = 'ctx-v no'; el.textContent = S.key ? 'Need portfolio' : 'Need API key'; }
+}
+
+// ── CSV ───────────────────────────────────────────────────────────────
+function onCSV(inp) {
+  const f = inp.files[0]; if (!f) return;
+  S._csvFile = f;
+  setZone('pf-zone', true, f.name);
+  document.getElementById('load-pf-btn').disabled = false;
+}
+
+async function loadPortfolio() {
+  if (!S._csvFile) return;
+  showProg('pf-prog', 'pf-fill', 30, 'Uploading CSV…');
+  try {
+    const fd = new FormData();
+    fd.append('file', S._csvFile);
+    const r = await fetch(API + '/portfolio/upload', {method:'POST', body: fd});
+    if (!r.ok) throw new Error((await r.json()).detail);
+    const d = await r.json();
+    showProg('pf-prog', 'pf-fill', 100, `${d.position_count} positions loaded`);
+    S.pfId = d.portfolio_id; S.pfData = d;
+    setTimeout(() => hideProg('pf-prog'), 2000);
+    renderDash(d);
+    updateCtx();
+    setSys(true, `Portfolio loaded — ${d.position_count} positions · $${fmt(d.total_value)}`);
+  } catch(e) {
+    hideProg('pf-prog');
+    alert2('pf-alert', 'bad', 'Error: ' + e.message);
+  }
+}
+
+async function loadSample() {
+  showProg('pf-prog', 'pf-fill', 50, 'Fetching live prices…');
+  try {
+    const r = await fetch(API + '/portfolio/sample', {method:'POST'});
+    if (!r.ok) throw new Error((await r.json()).detail || 'Server error');
+    const d = await r.json();
+    showProg('pf-prog', 'pf-fill', 100, `${d.position_count} positions loaded`);
+    S.pfId = d.portfolio_id; S.pfData = d;
+    setTimeout(() => hideProg('pf-prog'), 2000);
+    renderDash(d);
+    updateCtx();
+    setSys(true, `Sample portfolio · ${d.position_count} positions · $${fmt(d.total_value)}`);
+  } catch(e) {
+    hideProg('pf-prog');
+    alert2('pf-alert', 'bad', 'Error: ' + e.message);
+  }
+}
+
+// ── Documents ─────────────────────────────────────────────────────────
+function onDocs(inp) {
+  S._docFiles = Array.from(inp.files);
+  const n = S._docFiles.length;
+  setZone('doc-zone', true, n + ' file' + (n>1?'s':'') + ' selected');
+  document.getElementById('idx-btn').disabled = false;
+}
+
+async function indexDocs() {
+  if (!S._docFiles.length) return;
+  if (!S.key) { alert2('doc-alert', 'bad', 'Enter your OpenAI API key first'); return; }
+  if (!S.pfId) { alert2('doc-alert', 'bad', 'Load a portfolio first'); return; }
+  for (let i=0; i<S._docFiles.length; i++) {
+    const f = S._docFiles[i];
+    showProg('doc-prog', 'doc-fill', Math.round((i/S._docFiles.length)*80), `Indexing ${f.name}…`);
+    const fd = new FormData();
+    fd.append('file', f);
+    fd.append('portfolio_id', S.pfId);
+    fd.append('openai_key', S.key);
+    try {
+      const r = await fetch(API + '/documents/ingest', {method:'POST', body: fd});
+      if (!r.ok) throw new Error((await r.json()).detail);
+      const d = await r.json();
+      S.docs.push(d);
+      S.totalChunks += d.chunks_indexed;
+    } catch(e) {
+      alert2('doc-alert', 'bad', `Error on ${f.name}: ${e.message}`);
+    }
+  }
+  showProg('doc-prog', 'doc-fill', 100, `Done — ${S.totalChunks} chunks indexed`);
+  setTimeout(() => hideProg('doc-prog'), 2000);
+  renderDocList();
+  updateCtx();
+}
+
+function renderDocList() {
+  document.getElementById('doc-list').innerHTML = S.docs.map(d => `
+    <div class="doc-item">
+      <div class="doc-ic">📄</div>
+      <div style="flex:1;min-width:0">
+        <div class="doc-nm">${d.filename}</div>
+        <div class="doc-ck">${d.chunks_indexed} chunks</div>
+      </div>
+      <span class="doc-ok">indexed</span>
+    </div>`).join('');
+}
+
+// ── Dashboard ────────────────────────────────────────────────────────
+function renderDash(d) {
+  document.getElementById('dash-empty').style.display = 'none';
+  document.getElementById('dash-data').style.display = 'block';
+  const pos = d.positions;
+  const tv = d.total_value;
+  const pnl = pos.reduce((s,p) => s+p.pnl, 0);
+  const cost = pos.reduce((s,p) => s+p.shares*p.avg_cost, 0);
+  const pnlp = cost ? (pnl/cost*100) : 0;
+  const best = pos.reduce((a,b) => a.pnl_pct>b.pnl_pct?a:b);
+  const worst = pos.reduce((a,b) => a.pnl_pct<b.pnl_pct?a:b);
+
+  document.getElementById('metrics').innerHTML = `
+    <div class="mcard"><div class="mcard-label">PORTFOLIO VALUE</div>
+      <div class="mcard-val nt">$${fmt(tv)}</div>
+      <div class="mcard-sub">${pos.length} positions</div></div>
+    <div class="mcard"><div class="mcard-label">TOTAL P&L</div>
+      <div class="mcard-val ${pnl>=0?'up':'dn'}">${pnl>=0?'+':''}$${fmt(Math.abs(pnl))}</div>
+      <div class="mcard-sub" style="color:var(--${pnl>=0?'green':'red'})">${pnl>=0?'+':''}${pnlp.toFixed(2)}%</div></div>
+    <div class="mcard"><div class="mcard-label">BEST PERFORMER</div>
+      <div class="mcard-val up">${best.ticker}</div>
+      <div class="mcard-sub">+${best.pnl_pct.toFixed(1)}%</div></div>
+    <div class="mcard"><div class="mcard-label">WORST PERFORMER</div>
+      <div class="mcard-val dn">${worst.ticker}</div>
+      <div class="mcard-sub" style="color:var(--red)">${worst.pnl_pct.toFixed(1)}%</div></div>`;
+
+  const sorted = [...pos].sort((a,b)=>b.weight-a.weight);
+  document.getElementById('htbody').innerHTML = sorted.map(p => `
+    <tr>
+      <td><div class="tk-cell"><span class="tk-badge">${p.ticker}</span><span class="tk-name">${p.name||p.ticker}</span></div></td>
+      <td>${p.shares.toFixed(0)}</td>
+      <td>$${p.current_price.toFixed(2)}</td>
+      <td>$${fmt(p.market_value)}</td>
+      <td><div class="wbar-wrap"><div class="wbar" style="width:${Math.round(p.weight*2.2)}px"></div><span class="wval">${p.weight.toFixed(1)}%</span></div></td>
+      <td class="${p.pnl>=0?'up':'dn'}">${p.pnl>=0?'+':''}$${fmt(Math.abs(p.pnl))}</td>
+      <td class="${p.pnl_pct>=0?'up':'dn'}">${p.pnl_pct>=0?'+':''}${p.pnl_pct.toFixed(1)}%</td>
+      <td style="color:var(--text2);font-size:10px">${p.sector||'—'}</td>
+    </tr>`).join('');
+
+  document.getElementById('updated-at').textContent = `Updated ${new Date().toLocaleTimeString()}`;
+  buildCharts(pos, tv);
+}
+
+function buildCharts(pos, tv) {
+  const sectors = {};
+  pos.forEach(p => { sectors[p.sector||'Other'] = (sectors[p.sector||'Other']||0)+p.market_value; });
+  const sl = Object.keys(sectors), sd = sl.map(k=>+(sectors[k]/tv*100).toFixed(1));
+  const C = ['#5b6af0','#2dd4bf','#f59e0b','#f43f5e','#22c55e','#a78bfa','#fb923c','#38bdf8','#ec4899'];
+
+  if (S.chartSector) S.chartSector.destroy();
+  S.chartSector = new Chart(document.getElementById('chart-sector'), {
+    type:'doughnut',
+    data:{labels:sl,datasets:[{data:sd,backgroundColor:C.slice(0,sl.length),borderWidth:0,hoverOffset:4}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'60%',
+      plugins:{legend:{display:true,position:'right',labels:{color:'#7c829a',font:{size:10},boxWidth:9,padding:6}}}}
+  });
+
+  const top5 = [...pos].sort((a,b)=>b.weight-a.weight).slice(0,5);
+  if (S.chartWeight) S.chartWeight.destroy();
+  S.chartWeight = new Chart(document.getElementById('chart-weight'), {
+    type:'bar',
+    data:{labels:top5.map(p=>p.ticker),datasets:[{data:top5.map(p=>+p.weight.toFixed(1)),backgroundColor:'#5b6af0',borderRadius:5,borderSkipped:false}]},
+    options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',
+      plugins:{legend:{display:false}},
+      scales:{x:{ticks:{color:'#454a5c',font:{size:10}},grid:{color:'#ffffff06'}},
+        y:{ticks:{color:'#7c829a',font:{size:11,family:'DM Mono'}},grid:{display:false}}}}
+  });
+}
+
+// ── Chat ─────────────────────────────────────────────────────────────
+function sug(el) { document.getElementById('cinput').value=el.textContent; send(); }
+
+async function send() {
+  const inp = document.getElementById('cinput');
+  const q = inp.value.trim();
+  if (!q || S.busy) return;
+  if (!S.key) { addMsg('ai','Please enter your OpenAI API key in the sidebar.',[]); return; }
+  if (!S.pfId) { addMsg('ai','Please load a portfolio first — click "Use sample portfolio" in the sidebar.',[]); return; }
+
+  inp.value = ''; inp.style.height='auto';
+  document.getElementById('chat-empty').style.display='none';
+  addMsg('user', q, []);
+  const tid = addTyping();
+  S.busy = true; setLoading(true);
+
+  try {
+    const r = await fetch(API+'/chat/query', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({portfolio_id:S.pfId, query:q, openai_key:S.key, history:S.history.slice(-6)})
+    });
+    removeTyping(tid);
+    if (!r.ok) throw new Error((await r.json()).detail || 'Server error');
+    const d = await r.json();
+    addMsg('ai', d.answer, d.sources||[]);
+    document.getElementById('token-info').textContent = `${d.tokens_used||0} tokens used · ${d.chunks_used||0} doc chunks retrieved`;
+    S.history.push({role:'user',content:q},{role:'assistant',content:d.answer});
+  } catch(e) {
+    removeTyping(tid);
+    addMsg('ai','Error: '+e.message+'. Check your API key and try again.',[]);
+  }
+  S.busy=false; setLoading(false);
+}
+
+let _tid=0;
+function addTyping() {
+  const id='ty-'+(++_tid);
+  const el=document.createElement('div'); el.className='msg ai'; el.id=id;
+  el.innerHTML=`<div class="av ai">VK</div><div class="mbody"><div class="bubble" style="display:flex;gap:4px;align-items:center;padding:12px 14px"><span class="tdot"></span><span class="tdot"></span><span class="tdot"></span></div></div>`;
+  document.getElementById('msgs').appendChild(el); el.scrollIntoView({behavior:'smooth'});
+  return id;
+}
+function removeTyping(id){const e=document.getElementById(id);if(e)e.remove();}
+
+function addMsg(role, text, sources) {
+  const el=document.createElement('div'); el.className='msg '+role;
+  const t=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  const html=text
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/\*\*(.*?)\*\*/g,'<span class="bld">$1</span>')
+    .replace(/\[source:\s*([^\]]+)\]/gi,'<span class="cite">📎 $1</span>')
+    .replace(/(\$[\d,]+\.?\d*)/g,'<span class="num">$1</span>')
+    .replace(/([+-]?\d+\.?\d*%)/g,'<span class="num">$1</span>')
+    .replace(/\n/g,'<br>');
+  const srcHTML = sources&&sources.length
+    ? `<div class="src-chips">${sources.map(s=>`<span class="src-chip">📄 ${s}</span>`).join('')}</div>` : '';
+  el.innerHTML=`<div class="av ${role}">${role==='ai'?'VK':'U'}</div>
+    <div class="mbody"><div class="bubble">${html}</div>${srcHTML}<div class="mtime">${t}</div></div>`;
+  document.getElementById('msgs').appendChild(el); el.scrollIntoView({behavior:'smooth'});
+}
+
+// ── Context ───────────────────────────────────────────────────────────
+function updateCtx() {
+  const hasPf=!!S.pfId, nDocs=S.docs.length;
+  setCtxEl('ctx-pf', hasPf, hasPf?`✓ ${S.pfData?.position_count||''} positions`:'✗ None');
+  setCtxEl('ctx-docs', nDocs>0, nDocs>0?`✓ ${nDocs} docs`:'✗ 0 docs');
+  document.getElementById('ctx-cks').textContent = S.totalChunks;
+  document.getElementById('pill-pf').style.display = hasPf?'block':'none';
+  document.getElementById('pill-dc').style.display = nDocs>0?'block':'none';
+  document.getElementById('pill-dc-n').textContent = nDocs;
+  updateCtxRag();
+}
+function setCtxEl(id, ok, txt) {
+  const el=document.getElementById(id); el.textContent=txt;
+  el.className='ctx-v '+(ok?'ok':'no');
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────
+function fmt(n){if(n>=1e6)return(n/1e6).toFixed(2)+'M';if(n>=1000)return(n/1000).toFixed(1)+'K';return n.toFixed(2);}
+function setZone(id, on, name) {
+  document.getElementById(id).classList.toggle('filled', on);
+  const fn=document.getElementById(id.replace('-zone','-fname'));
+  if(fn){fn.textContent=name;fn.style.display=on?'block':'none';}
+}
+function showProg(wid, fid, pct, lbl) {
+  const w=document.getElementById(wid); w.classList.add('on');
+  document.getElementById(fid).style.width=pct+'%';
+  const ll=document.getElementById(wid.replace('prog','lbl')||wid.replace('-prog','-lbl'));
+  if(ll) ll.textContent=lbl;
+  else { const ls=w.querySelector('.prog-label'); if(ls) ls.textContent=lbl; }
+}
+function hideProg(id){document.getElementById(id).classList.remove('on');}
+function setLoading(on){document.getElementById('lbar').classList.toggle('on',on);document.getElementById('sbtn').disabled=on;}
+function alert2(id, type, msg) {
+  const el=document.getElementById(id); el.className='alert '+type+' on'; el.textContent=msg;
+  setTimeout(()=>el.classList.remove('on'),5000);
+}
+</script>
+</body>
+</html>

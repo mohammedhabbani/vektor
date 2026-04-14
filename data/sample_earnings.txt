@@ -1,0 +1,77 @@
+APPLE INC. — Q2 FY2024 EARNINGS CALL TRANSCRIPT (SAMPLE)
+Date: May 2, 2024
+
+MANAGEMENT REMARKS — TIM COOK (CEO):
+
+Good afternoon, everyone. We're pleased to report another strong quarter for Apple.
+
+Revenue for Q2 FY2024 came in at $90.8 billion, broadly in line with our expectations. 
+Services revenue reached a new all-time record of $23.9 billion, representing growth of 14% year-over-year. 
+This marks our fastest growing segment and underscores our continued shift toward high-margin recurring revenue.
+
+iPhone revenue was $45.9 billion, down approximately 10% year-over-year, primarily reflecting macroeconomic 
+headwinds in China and ongoing competitive pressure from domestic manufacturers including Huawei. 
+We are cautiously monitoring the Chinese market, which represented approximately 17% of total revenue this quarter.
+
+On AI strategy: we announced Apple Intelligence, our new personal intelligence system, at WWDC. 
+We are deeply integrating AI capabilities across iOS, iPadOS, and macOS. We believe AI will be a significant 
+driver of iPhone upgrade cycles beginning in fiscal year 2025. Our on-device processing approach 
+differentiates us from cloud-first competitors on privacy.
+
+LUCA MAESTRI (CFO):
+
+Gross margins improved to 46.6%, a new record for the company, driven by Services mix and supply chain efficiency.
+We returned $27 billion to shareholders in the quarter through dividends and buybacks.
+We ended the quarter with $162 billion in cash and marketable securities.
+
+For Q3 FY2024 guidance:
+- Revenue: $85-88 billion (flat to slight growth year-over-year)
+- Gross margin: 45.5-46.5%
+- Operating expenses: $14.3-14.5 billion
+
+KEY RISKS IDENTIFIED:
+1. China regulatory and competitive risk — ongoing geopolitical tensions
+2. FX headwinds — strong USD negatively impacting international revenue by approximately 2-3%
+3. Semiconductor supply constraints for advanced AI chip components
+4. Regulatory pressure in EU under Digital Markets Act
+
+ANALYST Q&A HIGHLIGHTS:
+
+Q: Can you elaborate on the AI monetization timeline?
+A (Cook): We see AI driving upgrade cycles rather than direct AI service revenue in the near term. 
+We expect meaningful contribution to Services growth from AI-enhanced subscriptions beginning 2025.
+
+Q: How do you think about the valuation premium relative to growth?
+A (Maestri): Our capital return program, combined with Services growth and margin expansion, 
+justifies continued premium. We have $162B in net cash providing significant flexibility.
+
+---
+
+NVIDIA CORPORATION — Q1 FY2025 EARNINGS HIGHLIGHTS (SAMPLE)
+Date: May 22, 2024
+
+Revenue: $26.0 billion (+262% YoY) — massive beat vs $24.6B estimate
+Data Center revenue: $22.6 billion (+427% YoY)
+Gaming revenue: $2.6 billion (+18% YoY)
+Gross margin: 78.4% — record high
+
+CEO JENSEN HUANG:
+"The next industrial revolution has begun. Companies and countries are partnering with NVIDIA to 
+shift the world's trillion-dollar installed base of data centers to accelerated computing and generative AI."
+
+GUIDANCE Q2 FY2025:
+- Revenue: ~$28.0 billion (±2%)
+- Gross margin: ~74.6%
+
+KEY RISKS:
+- Export restrictions: US export controls on H100/A100 to China reduced TAM by approximately 
+  $4-5 billion per quarter. China represented ~50% of Data Center revenue before restrictions, 
+  now estimated at <5%.
+- Supply chain: TSMC capacity constraints for CoWoS packaging technology
+- Valuation: Stock trades at 35x forward earnings — high expectations priced in
+- Competition: AMD MI300X gaining traction; Google TPUs, AWS Trainium as alternatives
+
+ANALYST NOTE:
+NVDA remains the dominant infrastructure provider for generative AI training workloads. 
+The Blackwell architecture launch (H100 successor) expected to sustain demand into 2025-2026.
+Main risk is export control escalation and potential demand normalization post-capex surge.
