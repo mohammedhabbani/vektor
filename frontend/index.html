@@ -241,9 +241,9 @@ table.htbl tr:hover td{background:var(--bg3)80}
 
       <!-- API KEY -->
       <div class="sblock">
-        <div class="slabel">OpenAI API Key</div>
-        <input type="password" class="key-input" id="oai-key" placeholder="sk-..." oninput="onKeyInput()"/>
-        <div class="key-hint" id="key-hint">Enter your OpenAI key — used for GPT-4o chat and embeddings</div>
+        <div class="slabel">Anthropic API Key</div>
+        <input type="password" class="key-input" id="ant-key" placeholder="sk-ant-..." oninput="onKeyInput()"/>
+        <div class="key-hint" id="key-hint">Enter your Anthropic API key — used for Claude AI chat</div>
         <div class="alert" id="key-alert"></div>
       </div>
 
@@ -291,7 +291,7 @@ table.htbl tr:hover td{background:var(--bg3)80}
         <div class="ctx-row"><span class="ctx-k">Portfolio</span><span class="ctx-v no" id="ctx-pf">✗ None</span></div>
         <div class="ctx-row"><span class="ctx-k">Documents</span><span class="ctx-v no" id="ctx-docs">✗ 0 docs</span></div>
         <div class="ctx-row"><span class="ctx-k">Chunks indexed</span><span class="ctx-v no" id="ctx-cks">0</span></div>
-        <div class="ctx-row"><span class="ctx-k">Model</span><span class="ctx-v ok" style="color:var(--text3)">GPT-4o</span></div>
+        <div class="ctx-row"><span class="ctx-k">Model</span><span class="ctx-v ok" style="color:var(--text3)">Claude Sonnet</span></div>
         <div class="ctx-row"><span class="ctx-k">RAG</span><span class="ctx-v no" id="ctx-rag">Offline</span></div>
       </div>
 
@@ -347,7 +347,7 @@ table.htbl tr:hover td{background:var(--bg3)80}
             <div class="chat-hdr-av">VK</div>
             <div class="chat-hdr-info">
               <div class="chat-hdr-title">VEKTOR Research Assistant</div>
-              <div class="chat-hdr-sub">RAG-powered · portfolio-aware · citation-grounded · GPT-4o</div>
+              <div class="chat-hdr-sub">RAG-powered · portfolio-aware · citation-grounded · Claude Sonnet</div>
             </div>
             <div class="ctx-pills">
               <span class="cpill pf" id="pill-pf">📊 Portfolio</span>
@@ -431,15 +431,15 @@ function switchTab(t) {
 
 // ── API Key ───────────────────────────────────────────────────────────
 function onKeyInput() {
-  S.key = document.getElementById('oai-key').value.trim();
+  S.key = document.getElementById('ant-key').value.trim();
   const h = document.getElementById('key-hint');
-  if (S.key.startsWith('sk-')) {
+  if (S.key.startsWith('sk-ant') || S.key.startsWith('sk-') {
     h.className = 'key-hint key-ok';
     h.textContent = '✓ Key format looks valid';
     updateCtxRag();
   } else {
     h.className = 'key-hint';
-    h.textContent = 'Enter your OpenAI key — used for GPT-4o chat and embeddings';
+    h.textContent = 'Enter your Anthropic API key — used for Claude AI chat';
   }
 }
 function updateCtxRag() {
@@ -513,7 +513,7 @@ async function indexDocs() {
     const fd = new FormData();
     fd.append('file', f);
     fd.append('portfolio_id', S.pfId);
-    fd.append('openai_key', S.key);
+    fd.append('anthropic_key', S.key);
     try {
       const r = await fetch(API + '/documents/ingest', {method:'POST', body: fd});
       if (!r.ok) throw new Error((await r.json()).detail);
@@ -631,7 +631,7 @@ async function send() {
     const r = await fetch(API+'/chat/query', {
       method:'POST',
       headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({portfolio_id:S.pfId, query:q, openai_key:S.key, history:S.history.slice(-6)})
+      body: JSON.stringify({portfolio_id:S.pfId, query:q, anthropic_key:S.key, history:S.history.slice(-6)})
     });
     removeTyping(tid);
     if (!r.ok) throw new Error((await r.json()).detail || 'Server error');
